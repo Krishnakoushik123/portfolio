@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI/ML Portfolio — Neural Architect</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--c:#020208;--cy:#00ffcc;--vi:#7b2ff7;--pk:#ff2d78;--go:#f5c518}
+html{scroll-behavior:smooth}
+body{background:var(--c);color:#c8d8e8;overflow-x:hidden;font-family:'Space Grotesk',sans-serif}
+::selection{background:rgba(0,255,204,.2);color:#fff}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#020208}::-webkit-scrollbar-thumb{background:#7b2ff7;border-radius:2px}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,255,204,.007) 3px,rgba(0,255,204,.007) 4px);pointer-events:none;z-index:9990}
+#neural-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1}
+.grad-text{background:linear-gradient(135deg,#00ffcc 0%,#7b2ff7 50%,#ff2d78 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.grad-text-w{background:linear-gradient(160deg,#fff 30%,rgba(200,216,232,.5));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+/* Glitch */
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;height:100%}
+.glitch::before{color:#00ffcc;animation:g1 6s infinite linear;clip-path:polygon(0 15%,100% 15%,100% 40%,0 40%)}
+.glitch::after{color:#ff2d78;animation:g2 6s infinite linear;clip-path:polygon(0 55%,100% 55%,100% 80%,0 80%)}
+@keyframes g1{0%,90%,100%{opacity:0;transform:translate(-3px)}91%{opacity:.7;transform:translate(-4px)}92%{opacity:.7;transform:translate(3px)}93%{opacity:0}}
+@keyframes g2{0%,85%,100%{opacity:0;transform:translate(3px)}86%{opacity:.6;transform:translate(4px)}87%{opacity:.6;transform:translate(-3px)}88%{opacity:0}}
+/* Cursor */
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.cur{display:inline-block;width:2px;height:1.1em;background:#00ffcc;margin-left:2px;animation:blink .85s infinite;vertical-align:text-bottom}
+/* Hex */
+.hex{clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)}
+/* Ticker */
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* Spin */
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Float */
+@keyframes fly{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+/* Holo shimmer */
+@keyframes holo{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+/* Nav underline */
+.nl{position:relative;color:rgba(200,216,232,.55);font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.05em;text-decoration:none;transition:color .2s}
+.nl::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;background:#00ffcc;transition:width .3s}
+.nl:hover{color:#00ffcc}.nl:hover::after{width:100%}
+/* Section divider */
+.sdiv{width:1px;height:90px;background:linear-gradient(180deg,transparent,rgba(0,255,204,.4),transparent);margin:0 auto}
+/* Project card */
+.pcard{background:linear-gradient(135deg,rgba(10,4,22,.95),rgba(4,10,26,.95));border:1px solid rgba(0,255,204,.07);border-radius:16px;overflow:hidden;position:relative;transform-style:preserve-3d;transition:border-color .3s,box-shadow .3s}
+.pcard::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,255,204,0) 0%,rgba(0,255,204,.04) 35%,rgba(123,47,247,.04) 65%,rgba(255,45,120,0) 100%);background-size:300% 300%;animation:holo 5s ease infinite;pointer-events:none;opacity:0;transition:opacity .3s}
+.pcard:hover{border-color:rgba(0,255,204,.28);box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 50px rgba(0,255,204,.05)}
+.pcard:hover::after{opacity:1}
+/* Filter btn */
+.fb{font-family:'JetBrains Mono',monospace;font-size:11px;padding:6px 14px;border-radius:6px;border:1px solid rgba(255,255,255,.07);background:transparent;color:rgba(200,216,232,.5);cursor:pointer;transition:all .2s;letter-spacing:.05em}
+.fb:hover{color:#fff;border-color:rgba(255,255,255,.2)}
+.fb.on{background:#00ffcc;color:#020208;border-color:#00ffcc;font-weight:700}
+/* Code inputs */
+.ci{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:7px 12px;color:#9ece6a;font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;width:100%;transition:border-color .2s}
+.ci:focus{border-color:#00ffcc}.ci::placeholder{color:rgba(200,216,232,.2)}
+/* Hero buttons */
+.btn-p{padding:13px 30px;border-radius:8px;background:#00ffcc;color:#020208;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .3s;box-shadow:0 0 22px rgba(0,255,204,.25)}
+.btn-p:hover{box-shadow:0 0 40px rgba(0,255,204,.45);transform:translateY(-2px)}
+.btn-s{padding:13px 30px;border-radius:8px;background:transparent;color:#00ffcc;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;letter-spacing:.06em;text-decoration:none;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(0,255,204,.35);transition:all .3s}
+.btn-s:hover{background:rgba(0,255,204,.08);border-color:#00ffcc;transform:translateY(-2px)}
+/* Grid circuit overlay */
+.ckt{background-image:linear-gradient(rgba(0,255,204,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,204,.02) 1px,transparent 1px);background-size:80px 80px}
+</style>
+</head>
+<body>
+<!-- Static loader shown while Babel compiles -->
+<div id="ld" style="position:fixed;inset:0;background:#020208;display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:16px;font-family:'JetBrains Mono',monospace">
+  <div style="color:#00ffcc;font-size:13px;letter-spacing:.25em">INITIALIZING NEURAL INTERFACE</div>
+  <div style="display:flex;gap:6px">
+    <span style="width:8px;height:8px;border-radius:50%;background:#00ffcc;animation:blink .8s .0s infinite"></span>
+    <span style="width:8px;height:8px;border-radius:50%;background:#7b2ff7;animation:blink .8s .2s infinite"></span>
+    <span style="width:8px;height:8px;border-radius:50%;background:#ff2d78;animation:blink .8s .4s infinite"></span>
+  </div>
+</div>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef}=React;
+
+// ── DATA ──────────────────────────────────────────────────────────────
+const SKILLS=[
+  {name:'Neural Nets',cat:'core',em:'🧠',c:'#00ffcc'},
+  {name:'Reinforcement\nLearning',cat:'core',em:'⚡',c:'#00ffcc'},
+  {name:'NLP &\nTransformers',cat:'core',em:'💬',c:'#00ffcc'},
+  {name:'Computer\nVision',cat:'core',em:'👁',c:'#00ffcc'},
+  {name:'Bayesian\nMethods',cat:'core',em:'∑',c:'#00ffcc'},
+  {name:'PyTorch',cat:'fw',em:'🔥',c:'#7b2ff7'},
+  {name:'TensorFlow',cat:'fw',em:'■',c:'#7b2ff7'},
+  {name:'Hugging\nFace',cat:'fw',em:'🤗',c:'#7b2ff7'},
+  {name:'JAX/Flax',cat:'fw',em:'⚡',c:'#7b2ff7'},
+  {name:'Scikit\nLearn',cat:'fw',em:'🔬',c:'#7b2ff7'},
+  {name:'Kubeflow',cat:'ops',em:'☸',c:'#ff2d78'},
+  {name:'W&B',cat:'ops',em:'📈',c:'#ff2d78'},
+  {name:'Docker',cat:'ops',em:'🐳',c:'#ff2d78'},
+  {name:'Triton\nServer',cat:'ops',em:'🚀',c:'#ff2d78'},
+  {name:'SageMaker',cat:'ops',em:'☁',c:'#ff2d78'},
+];
+
+const PROJECTS=[
+  {id:1,title:'NeuroTranslate',sub:'Sparse MoE Translation LLM',cat:'NLP',tags:['PyTorch','MoE','Transformers','LLMOps'],metric:'-42% latency',stats:{accuracy:96.8,f1:94.2,tput:87},desc:'Sparse MoE architecture scaling to 16B params with dynamic load-balanced gating. Cuts inference cost while preserving SOTA translation quality.',links:{gh:'#',demo:'#'}},
+  {id:2,title:'AuraGen',sub:'Diffusion-Based Video Synthesis',cat:'GenAI',tags:['Diffusion','FlashAttn2','CUDA','VRAM-opt'],metric:'24fps @ 1080p',stats:{accuracy:92.4,f1:89.7,tput:74},desc:'Temporal-consistent video diffusion pipeline integrating FlashAttention-2 for photorealistic 1080p generation in under 8 seconds.',links:{gh:'#',demo:'#'}},
+  {id:3,title:'VisionFlow',sub:'Zero-Shot Multi-Object Tracker',cat:'CV',tags:['YOLOv8','DeepSORT','TensorRT','C++'],metric:'98.4% MOTA',stats:{accuracy:98.4,f1:97.1,tput:92},desc:'Real-time zero-shot tracking using vision-language models. Maintains 98.4% MOTA accuracy in low-visibility adverse conditions.',links:{gh:'#',demo:'#'}},
+  {id:4,title:'LlamaFineTune',sub:'Distributed RLHF Platform',cat:'GenAI',tags:['RLHF','DeepSpeed','FSDP','Ray'],metric:'3.2× throughput',stats:{accuracy:91.2,f1:88.6,tput:82},desc:'PyTorch RLHF training across multi-node H100 clusters using FSDP + ZeRO-3. 3.2× throughput vs baseline single-node setup.',links:{gh:'#',demo:'#'}},
+  {id:5,title:'SynthSpeech',sub:'Multi-Speaker Expressive TTS',cat:'NLP',tags:['Tacotron2','VITS','WaveGlow'],metric:'MOS 4.35',stats:{accuracy:95.1,f1:93.8,tput:88},desc:'End-to-end voice cloning pipeline with fine-grained pitch, emotion, accent, and rhythm morphing using custom vocoder.',links:{gh:'#',demo:'#'}},
+  {id:6,title:'EdgeVision',sub:'Ultra-Low-Power Object Detection',cat:'CV',tags:['TF Lite','ONNX','Edge TPU','INT8'],metric:'12mW @ 30fps',stats:{accuracy:94.6,f1:92.3,tput:78},desc:'INT8-quantized vision models for Edge TPU. 12mW power consumption at sustained 30fps with sub-3ms latency per frame.',links:{gh:'#',demo:'#'}},
+];
+
+const PHRASES=['Large Language Models.','Transformer Architectures.','Multi-Modal AI Systems.','Distributed MLOps Pipelines.','RLHF Fine-Tuning at Scale.','Diffusion Model Research.'];
+const CC={NLP:{m:'#00ffcc',bg:'rgba(0,255,204,.08)',br:'rgba(0,255,204,.25)'},CV:{m:'#7b2ff7',bg:'rgba(123,47,247,.08)',br:'rgba(123,47,247,.25)'},GenAI:{m:'#ff2d78',bg:'rgba(255,45,120,.08)',br:'rgba(255,45,120,.25)'}};
+const TICKER=['⬤ EPOCH 142/200','TRAIN_LOSS: 0.0187','VAL_ACC: 97.4%','GPU_UTIL: 98.2%','LR: 2.4e-5','BATCH: 1024','PARAMS: 16.2B','⬤ INFERENCE: 38ms P99','THROUGHPUT: 2.1k tok/s','VRAM: 78.4GB/80GB','⬤ NODES: 32 × H100','OPTIMIZER: AdamW'];
+
+// ── NEURAL CANVAS ──────────────────────────────────────────────────────
+function NeuralCanvas(){
+  const ref=useRef(null);
+  useEffect(()=>{
+    const cv=ref.current,ctx=cv.getContext('2d');
+    const LAYERS=[
+      {n:5,xR:.07,c:[0,210,160]},
+      {n:8,xR:.22,c:[40,80,230]},
+      {n:11,xR:.42,c:[110,40,230]},
+      {n:8,xR:.60,c:[160,20,220]},
+      {n:4,xR:.78,c:[0,255,204]},
+    ];
+    const MATH=['∇L','θ','∑','∂w','σ(x)','tanh','ReLU','softmax','argmax','ŷ','KL(p||q)','||w||₂','GELU','LayerNorm','P(y|x)','Attn(Q,K,V)','WᵀX+b','∈ℝⁿ','μ±σ','dL/dW'];
+    let nodes=[],parts=[],pulses=[],lastPass=0,phase=-1,phaseT=0,animId;
+    const build=()=>{
+      nodes=[];
+      LAYERS.forEach((L,li)=>{
+        for(let i=0;i<L.n;i++){
+          nodes.push({xR:L.xR+(Math.random()-.5)*.015,yR:(i+1)/(L.n+1)+(Math.random()-.5)*.01,li,c:L.c,r:li===0||li===4?5:3.5,fire:0});
+        }
+      });
+      parts=MATH.map(s=>({x:Math.random(),y:Math.random(),vy:-(6e-5+Math.random()*6e-5),vx:(Math.random()-.5)*3e-5,s,a:.035+Math.random()*.045,sz:11+Math.random()*9}));
+    };
+    const resize=()=>{
+      const dpr=window.devicePixelRatio||1;
+      cv.width=window.innerWidth*dpr;cv.height=window.innerHeight*dpr;
+      ctx.scale(dpr,dpr);build();
+    };
+    resize();
+    window.addEventListener('resize',resize);
+    const draw=ts=>{
+      const W=window.innerWidth,H=window.innerHeight;
+      ctx.fillStyle='#020208';ctx.fillRect(0,0,W,H);
+      // Center glow
+      const rg=ctx.createRadialGradient(W*.42,H*.5,0,W*.42,H*.5,W*.52);
+      rg.addColorStop(0,'rgba(60,0,120,.13)');rg.addColorStop(1,'transparent');
+      ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+      // Forward pass trigger every 5s
+      if(ts-lastPass>5000){lastPass=ts;phase=0;phaseT=ts;}
+      if(phase>=0&&ts-phaseT>380){
+        phase++;phaseT=ts;
+        if(phase>=LAYERS.length){phase=-1;}
+        else if(phase>0){
+          const fn=nodes.filter(n=>n.li===phase-1),tn=nodes.filter(n=>n.li===phase);
+          for(let i=0;i<Math.min(5,fn.length);i++){
+            const f=fn[Math.floor(Math.random()*fn.length)],t=tn[Math.floor(Math.random()*tn.length)];
+            pulses.push({fx:f.xR,fy:f.yR,tx:t.xR,ty:t.yR,p:0,sp:.018+Math.random()*.008,c:f.c});
+          }
+        }
+      }
+      // Fire nodes
+      nodes.forEach(n=>{n.fire=n.li===phase?Math.min(1,n.fire+.06):Math.max(0,n.fire-.025);});
+      // Connections
+      for(let li=0;li<LAYERS.length-1;li++){
+        const fn=nodes.filter(n=>n.li===li),tn=nodes.filter(n=>n.li===li+1);
+        fn.forEach(f=>tn.forEach(t=>{
+          const act=li===phase-1||li===phase,op=act?.13:.03;
+          const g=ctx.createLinearGradient(f.xR*W,f.yR*H,t.xR*W,t.yR*H);
+          g.addColorStop(0,`rgba(${f.c},${op})`);g.addColorStop(1,`rgba(${t.c},${op})`);
+          ctx.beginPath();ctx.moveTo(f.xR*W,f.yR*H);ctx.lineTo(t.xR*W,t.yR*H);
+          ctx.strokeStyle=g;ctx.lineWidth=.5;ctx.stroke();
+        }));
+      }
+      // Nodes
+      nodes.forEach(n=>{
+        const x=n.xR*W,y=n.yR*H,c=n.c,gr=n.r*(2.5+n.fire*5);
+        const gw=ctx.createRadialGradient(x,y,0,x,y,gr);
+        gw.addColorStop(0,`rgba(${c},${.28+n.fire*.6})`);
+        gw.addColorStop(.6,`rgba(${c},${.06+n.fire*.1})`);
+        gw.addColorStop(1,`rgba(${c},0)`);
+        ctx.beginPath();ctx.arc(x,y,gr,0,Math.PI*2);ctx.fillStyle=gw;ctx.fill();
+        ctx.beginPath();ctx.arc(x,y,n.r,0,Math.PI*2);ctx.fillStyle=`rgba(${c},${.7+n.fire*.3})`;ctx.fill();
+        ctx.beginPath();ctx.arc(x,y,n.r*.42,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${.22+n.fire*.78})`;ctx.fill();
+      });
+      // Pulses
+      pulses=pulses.filter(p=>{
+        p.p+=p.sp;if(p.p>=1)return false;
+        const x=(p.fx+(p.tx-p.fx)*p.p)*W,y=(p.fy+(p.ty-p.fy)*p.p)*H;
+        ctx.save();ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);
+        ctx.fillStyle=`rgba(${p.c},.95)`;ctx.shadowColor=`rgb(${p.c})`;ctx.shadowBlur=8;
+        ctx.fill();ctx.restore();return true;
+      });
+      // Math particles
+      parts.forEach(p=>{
+        p.y+=p.vy;p.x+=p.vx;
+        if(p.y<-.05)p.y=1.05;if(p.x<-.05)p.x=1.05;if(p.x>1.05)p.x=-.05;
+        ctx.save();ctx.font=`italic ${p.sz}px JetBrains Mono`;
+        ctx.fillStyle=`rgba(0,255,204,${p.a})`;ctx.fillText(p.s,p.x*W,p.y*H);ctx.restore();
+      });
+      animId=requestAnimationFrame(draw);
+    };
+    animId=requestAnimationFrame(draw);
+    return()=>{cancelAnimationFrame(animId);window.removeEventListener('resize',resize);};
+  },[]);
+  return <canvas id="neural-canvas" ref={ref}/>;
+}
+
+// ── TYPEWRITER ────────────────────────────────────────────────────────
+function useType(phrases){
+  const [i,si]=useState(0),[txt,st]=useState(''),[del,sd]=useState(false);
+  useEffect(()=>{
+    const ph=phrases[i];let t;
+    if(!del){
+      if(txt.length<ph.length)t=setTimeout(()=>st(ph.slice(0,txt.length+1)),72);
+      else t=setTimeout(()=>sd(true),2200);
+    }else{
+      if(txt.length>0)t=setTimeout(()=>st(txt.slice(0,-1)),42);
+      else{sd(false);si(p=>(p+1)%phrases.length);}
+    }
+    return()=>clearTimeout(t);
+  },[txt,del,i]);
+  return txt;
+}
+
+// ── STAT COUNTER ──────────────────────────────────────────────────────
+function Stat({val,suf,label}){
+  const [cur,sc]=useState(0);
+  useEffect(()=>{
+    const n=parseFloat(val),step=n/60;let c=0;
+    const t=setInterval(()=>{c+=step;if(c>=n){sc(n);clearInterval(t);}else sc(Math.round(c*10)/10);},22);
+    return()=>clearInterval(t);
+  },[]);
+  return(
+    <div style={{textAlign:'center'}}>
+      <div style={{fontSize:'38px',fontWeight:800,fontFamily:'JetBrains Mono',background:'linear-gradient(135deg,#00ffcc,#7b2ff7)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',lineHeight:1}}>
+        {String(val).includes('.')?(cur.toFixed(1)):(Math.floor(cur))}{suf}
+      </div>
+      <div style={{marginTop:'8px',fontSize:'10px',fontFamily:'JetBrains Mono',color:'rgba(200,216,232,.38)',letterSpacing:'.12em',textTransform:'uppercase'}}>{label}</div>
+    </div>
+  );
+}
+
+// ── HEX SKILL ────────────────────────────────────────────────────────
+function HexSkill({sk}){
+  const [h,sh]=useState(false);
+  return(
+    <div onMouseEnter={()=>sh(true)} onMouseLeave={()=>sh(false)}
+      style={{position:'relative',width:'108px',height:'125px',cursor:'pointer',
+        transform:h?'scale(1.11)':'scale(1)',transition:'transform .3s ease',
+        filter:h?`drop-shadow(0 0 14px ${sk.c})`:`drop-shadow(0 0 4px ${sk.c}40)`}}>
+      <div className="hex" style={{position:'absolute',inset:0,background:h?sk.c:`${sk.c}28`,transition:'background .3s'}}/>
+      <div className="hex" style={{position:'absolute',top:'2px',left:'2px',right:'2px',bottom:'2px',
+        background:h?`linear-gradient(135deg,rgba(2,2,8,.85),rgba(0,0,0,.6))`:'rgba(8,3,18,.92)',
+        transition:'background .3s',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'4px'}}>
+        <span style={{fontSize:'20px',lineHeight:1}}>{sk.em}</span>
+        <span style={{fontSize:'8px',fontFamily:'JetBrains Mono',color:h?sk.c:'rgba(200,216,232,.7)',
+          textAlign:'center',fontWeight:600,textTransform:'uppercase',letterSpacing:'.06em',
+          lineHeight:1.3,padding:'0 12px',transition:'color .3s',whiteSpace:'pre-line'}}>
+          {sk.name}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ── PROJECT CARD ──────────────────────────────────────────────────────
+function PCard({p}){
+  const ref=useRef(null);
+  const [tilt,st]=useState({x:0,y:0}),[h,sh]=useState(false);
+  const cc=CC[p.cat];
+  const mv=e=>{
+    const r=ref.current.getBoundingClientRect();
+    const x=((e.clientX-r.left)/r.width-.5)*2,y=((e.clientY-r.top)/r.height-.5)*2;
+    st({x:y*-5,y:x*5});
+  };
+  return(
+    <div ref={ref} className="pcard"
+      onMouseMove={mv} onMouseEnter={()=>sh(true)} onMouseLeave={()=>{st({x:0,y:0});sh(false);}}
+      style={{transform:`perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,transition:h?'transform .06s linear':'transform .4s ease'}}>
+      {/* Terminal bar */}
+      <div style={{padding:'10px 16px',borderBottom:'1px solid rgba(255,255,255,.04)',background:'rgba(0,0,0,.3)',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+        <div style={{display:'flex',gap:'6px',alignItems:'center'}}>
+          {['#ff5f56','#ffbd2e','#27c93f'].map(c=><span key={c} style={{width:'10px',height:'10px',borderRadius:'50%',background:c,display:'block'}}/>)}
+          <span style={{fontFamily:'JetBrains Mono',fontSize:'11px',color:'rgba(200,216,232,.28)',marginLeft:'8px'}}>{p.title.toLowerCase()}.py</span>
+        </div>
+        <div style={{display:'flex',alignItems:'center',gap:'5px'}}>
+          <span style={{width:'6px',height:'6px',borderRadius:'50%',background:'#27c93f',boxShadow:'0 0 5px #27c93f',animation:'blink 2s infinite',display:'block'}}/>
+          <span style={{fontFamily:'JetBrains Mono',fontSize:'10px',color:'#27c93f',letterSpacing:'.1em'}}>LIVE</span>
+        </div>
+      </div>
+      {/* Body */}
+      <div style={{padding:'22px',display:'grid',gridTemplateColumns:'1fr 1fr',gap:'22px'}}>
+        {/* Left */}
+        <div style={{display:'flex',flexDirection:'column'}}>
+          <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'12px',flexWrap:'wrap'}}>
+            <span style={{fontFamily:'JetBrains Mono',fontSize:'9px',padding:'3px 8px',borderRadius:'4px',background:cc.bg,color:cc.m,border:`1px solid ${cc.br}`,textTransform:'uppercase',letterSpacing:'.12em',fontWeight:700}}>{p.cat}</span>
+            <span style={{fontFamily:'JetBrains Mono',fontSize:'11px',color:'#f5c518'}}>⚡ {p.metric}</span>
+          </div>
+          <h3 style={{fontSize:'20px',fontWeight:700,color:h?cc.m:'white',transition:'color .3s',marginBottom:'3px'}}>{p.title}</h3>
+          <p style={{fontFamily:'JetBrains Mono',fontSize:'10px',color:'rgba(200,216,232,.38)',marginBottom:'10px'}}>{p.sub}</p>
+          <p style={{fontSize:'13px',color:'rgba(200,216,232,.62)',lineHeight:1.65,flex:1}}>{p.desc}</p>
+          <div style={{display:'flex',gap:'14px',marginTop:'16px'}}>
+            {[{l:'[github]',c:cc.m},{l:'[demo ↗]',c:'rgba(200,216,232,.35)'}].map(lk=>(
+              <a key={lk.l} href="#" style={{fontFamily:'JetBrains Mono',fontSize:'11px',color:lk.c,textDecoration:'none'}}>{lk.l}</a>
+            ))}
+          </div>
+        </div>
+        {/* Right: metrics */}
+        <div>
+          <p style={{fontFamily:'JetBrains Mono',fontSize:'10px',color:'rgba(200,216,232,.28)',marginBottom:'10px',textTransform:'uppercase',letterSpacing:'.08em'}}># eval_metrics</p>
+          {[{k:'accuracy',v:p.stats.accuracy,u:'%'},{k:'f1_score',v:p.stats.f1,u:'%'},{k:'throughput',v:p.stats.tput,u:'x'}].map(m=>(
+            <div key={m.k} style={{marginBottom:'10px'}}>
+              <div style={{display:'flex',justifyContent:'space-between',marginBottom:'4px'}}>
+                <span style={{fontFamily:'JetBrains Mono',fontSize:'10px',color:cc.m}}>{m.k}</span>
+                <span style={{fontFamily:'JetBrains Mono',fontSize:'10px',color:'rgba(200,216,232,.45)'}}>{m.v}{m.u}</span>
+              </div>
+              <div style={{height:'3px',background:'rgba(255,255,255,.05)',borderRadius:'2px',overflow:'hidden'}}>
+                <div style={{height:'100%',width:`${m.v}%`,background:`linear-gradient(90deg,${cc.m},${cc.m}55)`,borderRadius:'2px'}}/>
+              </div>
+            </div>
+          ))}
+          <p style={{fontFamily:'JetBrains Mono',fontSize:'10px',color:'rgba(200,216,232,.28)',margin:'14px 0 8px',textTransform:'uppercase',letterSpacing:'.08em'}}># dependencies</p>
+          <div style={{display:'flex',flexWrap:'wrap',gap:'4px'}}>
+            {p.tags.map(t=><span key={t} style={{fontFamily:'JetBrains Mono',fontSize:'9px',padding:'2px 7px',borderRadius:'3px',background:'rgba(255,255,255,.03)',border:'1px solid rgba(255,255,255,.07)',color:'rgba(200,216,232,.48)'}}>{t}</span>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── APP ───────────────────────────────────────────────────────────────
+function App(){
+  const [sc,ssc]=useState(false),[fil,sf]=useState('All');
+  const [fd,sfd]=useState({name:'',email:'',obj:'GenAI',msg:''});
+  const [fs,sfs]=useState('idle'),[res,sr]=useState(null);
+  const txt=useType(PHRASES);
+
+  useEffect(()=>{
+    // Hide loader
+    const el=document.getElementById('ld');
+    if(el){el.style.transition='opacity .5s';el.style.opacity='0';setTimeout(()=>el.remove(),500);}
+    const fn=()=>ssc(window.scrollY>30);
+    window.addEventListener('scroll',fn);return()=>window.removeEventListener('scroll',fn);
+  },[]);
+
+  const fps=PROJECTS.filter(p=>fil==='All'||p.cat===fil);
+  const submit=e=>{
+    e.preventDefault();sfs('running');
+    setTimeout(()=>{sfs('success');sr({status:'200 OK',tok:148+Math.floor(Math.random()*60),ms:210+Math.floor(Math.random()*200),msg:`Vector space initialized for ${fd.name}. Embedding stored. Response tensor computed. Engagement scheduled to ${fd.email}.`});},1600);
+  };
+
+  const coreS=SKILLS.filter(s=>s.cat==='core'),fwS=SKILLS.filter(s=>s.cat==='fw'),opsS=SKILLS.filter(s=>s.cat==='ops');
+  const tickD=[...TICKER,...TICKER];
+
+  return(
+    <div style={{position:'relative',minHeight:'100vh'}}>
+      <NeuralCanvas/>
+      {/* Circuit grid overlay */}
+      <div className="ckt" style={{position:'fixed',inset:0,pointerEvents:'none',zIndex:0}}/>
+
+      {/* TICKER */}
+      <div style={{position:'fixed',top:0,left:0,right:0,height:'28px',background:'rgba(0,255,204,.045)',borderBottom:'1px solid rgba(0,255,204,.1)',overflow:'hidden',display:'flex',alignItems:'center',zIndex:200}}>
+        <div style={{display:'flex',gap:'40px',fontFamily:'JetBrains Mono',fontSize:'10px',color:'rgba(0,255,204,.6)',animation:'tick 35s linear infinite',whiteSpace:'nowrap'}}>
+          {tickD.map((t,i)=><span key={i} style={{letterSpacing:'.08em'}}>{t}</span>)}
+        </div>
+      </div>
+
+      {/* NAVBAR */}
+      <nav style={{position:'fixed',top:'28px',left:0,right:0,zIndex:100,padding:sc?'11px 48px':'20px 48px',background:sc?'rgba(2,2,8,.88)':'transparent',backdropFilter:sc?'blur(24px)':'none',borderBottom:sc?'1px solid rgba(255,255,255,.04)':'none',transition:'all .3s ease',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+        <a href="#hero" style={{fontFamily:'JetBrains Mono',fontWeight:800,fontSize:'16px',textDecoration:'none',background:'linear-gradient(90deg,#00ffcc,#7b2ff7)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text'}}>⬡ AG::NEURAL</a>
+        <div style={{display:'flex',gap:'32px',alignItems:'center'}}>
+          {[{h:'#skills',l:'01_STACK'},{h:'#projects',l:'02_MODELS'},{h:'#contact',l:'03_CONNECT'}].map(lk=>(
+            <a key={lk.h} href={lk.h} className="nl">{lk.l}</a>
+          ))}
+          <a href="#contact" style={{fontFamily:'JetBrains Mono',fontSize:'11px',padding:'8px 18px',borderRadius:'6px',border:'1px solid rgba(0,255,204,.3)',color:'#00ffcc',textDecoration:'none',transition:'all .2s',letterSpacing:'.06em'}}
+            onMouseEnter={e=>{e.currentTarget.style.background='rgba(0,255,204,.1)';e.currentTarget.style.borderColor='#00ffcc';}}
+            onMouseLeave={e=>{e.currentTarget.style.background='transparent';e.currentTarget.style.borderColor='rgba(0,255,204,.3)';}}>
+            INITIATE
+          </a>
+        </div>
+      </nav>
+
+      {/* HERO */}
+      <section id="hero" style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',paddingTop:'120px',position:'relative',zIndex:1}}>
+        <div style={{textAlign:'center',maxWidth:'880px',padding:'0 40px'}}>
+          <div style={{display:'inline-flex',alignItems:'center',gap:'8px',padding:'6px 18px',borderRadius:'100px',background:'rgba(0,255,204,.06)',border:'1px solid rgba(0,255,204,.2)',marginBottom:'40px',fontFamily:'JetBrains Mono',fontSize:'11px',color:'rgba(0,255,204,.8)',letterSpacing:'.12em'}}>
+            <span style={{width:'6px',height:'6px',borderRadius:'50%',background:'#00ffcc',boxShadow:'0 0 8px #00ffcc',animation:'blink 1.5s infinite',display:'inline-block'}}/>
+            NEURAL INTERFACE ONLINE — BUILD 2026.07
+          </div>
+          <h1 className="glitch" data-text="ARCHITECTING INTELLIGENCE"
+            style={{fontSize:'clamp(38px,7.5vw,84px)',fontWeight:800,letterSpacing:'-.02em',lineHeight:1.04,color:'white',marginBottom:'24px',display:'block'}}>
+            ARCHITECTING<br/>INTELLIGENCE
+          </h1>
+          <div style={{fontSize:'clamp(15px,2vw,21px)',color:'rgba(200,216,232,.48)',marginBottom:'48px',height:'30px',display:'flex',alignItems:'center',justifyContent:'center'}}>
+            <span style={{marginRight:'8px'}}>Specialized in</span>
+            <span style={{fontFamily:'JetBrains Mono',background:'linear-gradient(90deg,#00ffcc,#7b2ff7)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',fontWeight:600}}>{txt}</span>
+            <span className="cur"/>
+          </div>
+          <div style={{display:'flex',gap:'14px',justifyContent:'center',flexWrap:'wrap',marginBottom:'80px'}}>
+            <a href="#projects" className="btn-p">⬡ Inspect Model Zoo</a>
+            <a href="#contact" className="btn-s">∞ Run Inference →</a>
+          </div>
+          {/* Stats */}
+          <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'40px',padding:'30px 40px',background:'rgba(0,0,0,.32)',border:'1px solid rgba(255,255,255,.05)',borderRadius:'16px',backdropFilter:'blur(24px)'}}>
+            <Stat val={16} suf="B+" label="Parameters Deployed"/>
+            <Stat val={99.2} suf="%" label="Peak Model Accuracy"/>
+            <Stat val={38} suf="ms" label="P99 Inference Latency"/>
+          </div>
+        </div>
+      </section>
+
+      {/* DIVIDER */}
+      <div style={{display:'flex',justifyContent:'center',padding:'16px 0',position:'relative',zIndex:1}}><div className="sdiv"/></div>
+
+      {/* SKILLS */}
+      <section id="skills" style={{padding:'80px 0 100px',position:'relative',zIndex:1}}>
+        <div style={{position:'absolute',inset:0,background:'rgba(0,0,0,.22)',backdropFilter:'blur(3px)',borderTop:'1px solid rgba(255,255,255,.025)',borderBottom:'1px solid rgba(255,255,255,.025)'}}/>
+        <div style={{maxWidth:'1100px',margin:'0 auto',padding:'0 40px',position:'relative'}}>
+          <div style={{textAlign:'center',marginBottom:'65px'}}>
+            <div style={{fontFamily:'JetBrains Mono',fontSize:'11px',color:'#00ffcc',letterSpacing:'.28em',textTransform:'uppercase',marginBottom:'14px'}}>&gt;&gt; MODEL_ARCH :: CAPABILITY_LAYER</div>
+            <h2 className="grad-text-w" style={{fontSize:'clamp(30px,4vw,52px)',fontWeight:800,marginBottom:'12px'}}>Neural Capability Map</h2>
+            <p style={{fontFamily:'JetBrains Mono',fontSize:'12px',color:'rgba(200,216,232,.32)'}}>Hexagonal topology — each node represents a specialized domain cluster</p>
+          </div>
+          {[{label:'◆ CORE ML / DEEP LEARNING',skills:coreS,color:'#00ffcc',off:false},
+            {label:'◆ FRAMEWORKS & RUNTIMES',skills:fwS,color:'#7b2ff7',off:true},
+            {label:'◆ MLOPS & INFRASTRUCTURE',skills:opsS,color:'#ff2d78',off:false}
+          ].map((row,ri)=>(
+            <div key={ri} style={{marginBottom:ri<2?'0':'0'}}>
+              <div style={{fontFamily:'JetBrains Mono',fontSize:'10px',color:row.color,letterSpacing:'.2em',textTransform:'uppercase',textAlign:'center',marginBottom:'10px',opacity:.65}}>{row.label}</div>
+              <div style={{display:'flex',justifyContent:'center',gap:'4px',marginLeft:row.off?'56px':'0',marginTop:ri>0?'-20px':'0'}}>
+                {row.skills.map(sk=><HexSkill key={sk.name} sk={sk}/>)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* DIVIDER */}
+      <div style={{display:'flex',justifyContent:'center',padding:'16px 0',position:'relative',zIndex:1}}><div className="sdiv"/></div>
+
+      {/* PROJECTS */}
+      <section id="projects" style={{padding:'80px 0 100px',position:'relative',zIndex:1}}>
+        <div style={{maxWidth:'1100px',margin:'0 auto',padding:'0 40px'}}>
+          <div style={{display:'flex',alignItems:'flex-end',justifyContent:'space-between',marginBottom:'46px',flexWrap:'wrap',gap:'20px'}}>
+            <div>
+              <div style={{fontFamily:'JetBrains Mono',fontSize:'11px',color:'#7b2ff7',letterSpacing:'.28em',textTransform:'uppercase',marginBottom:'12px'}}>&gt;&gt; MODEL_ZOO :: DEPLOYED_INSTANCES</div>
+              <h2 className="grad-text-w" style={{fontSize:'clamp(30px,4vw,52px)',fontWeight:800}}>Model Showcase</h2>
+            </div>
+            <div style={{display:'flex',gap:'6px'}}>
+              {['All','NLP','CV','GenAI'].map(f=>(
+                <button key={f} className={`fb${fil===f?' on':''}`} onClick={()=>sf(f)}>{f}</button>
+              ))}
+            </div>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(460px,1fr))',gap:'18px'}}>
+            {fps.map(p=><PCard key={p.id} p={p}/>)}
+          </div>
+        </div>
+      </section>
+
+      {/* DIVIDER */}
+      <div style={{display:'flex',justifyContent:'center',padding:'16px 0',position:'relative',zIndex:1}}><div className="sdiv"/></div>
+
+      {/* CONTACT */}
+      <section id="contact" style={{padding:'80px 0 120px',position:'relative',zIndex:1}}>
+        <div style={{maxWidth:'740px',margin:'0 auto',padding:'0 40px'}}>
+          <div style={{textAlign:'center',marginBottom:'52px'}}>
+            <div style={{fontFamily:'JetBrains Mono',fontSize:'11px',color:'#ff2d78',letterSpacing:'.28em',textTransform:'uppercase',marginBottom:'12px'}}>&gt;&gt; INITIATE_CONNECTION :: POST /api/inference</div>
+            <h2 className="grad-text-w" style={{fontSize:'clamp(28px,4vw,46px)',fontWeight:800,marginBottom:'10px'}}>Request Inference Session</h2>
+            <p style={{fontFamily:'JetBrains Mono',fontSize:'12px',color:'rgba(200,216,232,.28)'}}>Submit your payload. Expected response latency: ~24h.</p>
+          </div>
+          <div style={{background:'rgba(8,3,18,.92)',border:'1px solid rgba(0,255,204,.1)',borderRadius:'16px',overflow:'hidden',backdropFilter:'blur(32px)',boxShadow:'0 40px 80px rgba(0,0,0,.4),0 0 60px rgba(0,255,204,.03)'}}>
+            {/* Terminal bar */}
+            <div style={{padding:'11px 20px',borderBottom:'1px solid rgba(255,255,255,.04)',background:'rgba(0,0,0,.32)',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+              <div style={{display:'flex',gap:'6px'}}>
+                {['#ff5f56','#ffbd2e','#27c93f'].map(c=><span key={c} style={{width:'12px',height:'12px',borderRadius:'50%',background:c,display:'block'}}/>)}
+              </div>
+              <span style={{fontFamily:'JetBrains Mono',fontSize:'11px',color:'rgba(200,216,232,.28)'}}>POST /api/v1/inference/contact</span>
+              <span style={{fontFamily:'JetBrains Mono',fontSize:'10px',color:'#27c93f'}}>HTTP/2 ● ACTIVE</span>
+            </div>
+            {fs!=='success'?(
+              <form onSubmit={submit} style={{padding:'26px 30px',fontFamily:'JetBrains Mono'}}>
+                <div style={{color:'#f7768e',marginBottom:'4px'}}>{'{'}</div>
+                {/* sender */}
+                <div style={{paddingLeft:'18px',marginBottom:'6px'}}>
+                  <span style={{color:'#bb9af3'}}>"sender"</span><span style={{color:'rgba(200,216,232,.35)'}}>: </span><span style={{color:'#f7768e'}}>{'{'}</span>
+                  <div style={{paddingLeft:'18px',marginTop:'8px',display:'flex',flexDirection:'column',gap:'8px'}}>
+                    {[{k:'"name"',n:'name',t:'text',ph:'Aleksei Vasilev',v:fd.name},{k:'"email"',n:'email',t:'email',ph:'aleksei@deepmind.io',v:fd.email}].map(f=>(
+                      <div key={f.n} style={{display:'flex',alignItems:'center',gap:'6px',flexWrap:'wrap'}}>
+                        <span style={{color:'#7abcff',minWidth:'72px',fontSize:'12px'}}>{f.k}</span>
+                        <span style={{color:'rgba(200,216,232,.3)',fontSize:'12px'}}>:</span>
+                        <span style={{color:'#9ece6a',fontSize:'12px'}}>"</span>
+                        <input type={f.t} name={f.n} value={f.v} onChange={e=>sfd(p=>({...p,[f.n]:e.target.value}))} placeholder={f.ph} required className="ci" style={{flex:1,minWidth:'180px'}}/>
+                        <span style={{color:'#9ece6a',fontSize:'12px'}}>"</span>
+                      </div>
+                    ))}
+                  </div>
+                  <span style={{color:'#f7768e'}}>{'}'}</span><span style={{color:'rgba(200,216,232,.28)'}}>,</span>
+                </div>
+                {/* params */}
+                <div style={{paddingLeft:'18px',marginBottom:'6px'}}>
+                  <span style={{color:'#bb9af3'}}>"params"</span><span style={{color:'rgba(200,216,232,.35)'}}>: </span><span style={{color:'#f7768e'}}>{'{'}</span>
+                  <div style={{paddingLeft:'18px',marginTop:'8px'}}>
+                    <div style={{display:'flex',alignItems:'center',gap:'6px',flexWrap:'wrap'}}>
+                      <span style={{color:'#7abcff',fontSize:'12px',minWidth:'72px'}}>"objective"</span>
+                      <span style={{color:'rgba(200,216,232,.3)',fontSize:'12px'}}>:</span>
+                      <span style={{color:'#9ece6a',fontSize:'12px'}}>"</span>
+                      <select name="obj" value={fd.obj} onChange={e=>sfd(p=>({...p,obj:e.target.value}))} className="ci" style={{flex:1,minWidth:'180px',cursor:'pointer'}}>
+                        {[['GenAI','Generative AI Architecture'],['NLP','NLP / LLM Tuning'],['CV','Computer Vision'],['MLOps','High-Scale MLOps'],['Research','Research Collaboration']].map(([v,l])=>(
+                          <option key={v} value={v} style={{background:'#08041a'}}>{l}</option>
+                        ))}
+                      </select>
+                      <span style={{color:'#9ece6a',fontSize:'12px'}}>"</span>
+                    </div>
+                  </div>
+                  <span style={{color:'#f7768e'}}>{'}'}</span><span style={{color:'rgba(200,216,232,.28)'}}>,</span>
+                </div>
+                {/* payload */}
+                <div style={{paddingLeft:'18px',marginBottom:'14px'}}>
+                  <span style={{color:'#bb9af3'}}>"payload"</span><span style={{color:'rgba(200,216,232,.35)'}}>: </span><span style={{color:'#f7768e'}}>{'{'}</span>
+                  <div style={{paddingLeft:'18px',marginTop:'8px'}}>
+                    <span style={{color:'#7abcff',fontSize:'12px'}}>"message"</span><span style={{color:'rgba(200,216,232,.3)',fontSize:'12px'}}> : </span>
+                    <textarea name="msg" value={fd.msg} onChange={e=>sfd(p=>({...p,msg:e.target.value}))} placeholder="Describe your project, research, or collaboration intent..." required rows={4} className="ci" style={{display:'block',marginTop:'8px',resize:'none'}}/>
+                  </div>
+                  <span style={{color:'#f7768e'}}>{'}'}</span>
+                </div>
+                <div style={{color:'#f7768e',marginBottom:'22px'}}>{'}'}</div>
+                <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',borderTop:'1px solid rgba(255,255,255,.04)',paddingTop:'18px',flexWrap:'wrap',gap:'12px'}}>
+                  <span style={{fontSize:'10px',color:'rgba(200,216,232,.22)',fontFamily:'JetBrains Mono'}}>payload_bytes: {fd.msg.length} | nodes: 3</span>
+                  <button type="submit" disabled={fs==='running'} style={{padding:'12px 26px',borderRadius:'8px',background:fs==='running'?'rgba(0,255,204,.45)':'linear-gradient(135deg,#00ffcc,#0088ff)',border:'none',cursor:fs==='running'?'wait':'pointer',fontFamily:'JetBrains Mono',fontWeight:700,fontSize:'12px',color:'#020208',letterSpacing:'.06em',display:'flex',alignItems:'center',gap:'8px',boxShadow:'0 0 22px rgba(0,255,204,.22)',transition:'all .2s'}}>
+                    {fs==='running'?(<><span style={{width:'13px',height:'13px',borderRadius:'50%',border:'2px solid rgba(2,2,8,.4)',borderTopColor:'#020208',animation:'spin .8s linear infinite',display:'inline-block'}}/>COMPUTING...</>):'▶ Run Inference(payload)'}
+                  </button>
+                </div>
+              </form>
+            ):(
+              <div style={{padding:'26px 30px',fontFamily:'JetBrains Mono'}}>
+                <div style={{display:'flex',alignItems:'center',gap:'8px',padding:'10px 16px',borderRadius:'8px',background:'rgba(39,201,63,.08)',border:'1px solid rgba(39,201,63,.2)',color:'#27c93f',fontSize:'12px',marginBottom:'20px'}}>✓ Inference complete. Response tensor received.</div>
+                <div style={{color:'#f7768e',marginBottom:'4px'}}>{'{'}</div>
+                <div style={{paddingLeft:'18px',display:'flex',flexDirection:'column',gap:'5px',color:'#a9b1d6',fontSize:'12px',marginBottom:'8px'}}>
+                  <div><span style={{color:'#bb9af3'}}>"status"</span>: <span style={{color:'#9ece6a'}}>"{res?.status}"</span>,</div>
+                  <div><span style={{color:'#bb9af3'}}>"tokens_processed"</span>: <span style={{color:'#ff9e64'}}>{res?.tok}</span>,</div>
+                  <div><span style={{color:'#bb9af3'}}>"latency_ms"</span>: <span style={{color:'#ff9e64'}}>{res?.ms}</span>,</div>
+                  <div><span style={{color:'#bb9af3'}}>"message"</span>: <span style={{color:'#9ece6a'}}>"{res?.msg}"</span></div>
+                </div>
+                <div style={{color:'#f7768e',marginBottom:'22px'}}>{'}'}</div>
+                <div style={{borderTop:'1px solid rgba(255,255,255,.04)',paddingTop:'18px',display:'flex',justifyContent:'flex-end'}}>
+                  <button onClick={()=>{sfs('idle');sr(null);sfd({name:'',email:'',obj:'GenAI',msg:''}); }} style={{padding:'8px 18px',borderRadius:'6px',background:'transparent',border:'1px solid rgba(255,255,255,.08)',color:'rgba(200,216,232,.45)',cursor:'pointer',fontFamily:'JetBrains Mono',fontSize:'11px'}}>[reset playground]</button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer style={{borderTop:'1px solid rgba(255,255,255,.04)',padding:'28px 48px',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:'14px',position:'relative',zIndex:1,background:'rgba(0,0,0,.18)'}}>
+        <span style={{fontFamily:'JetBrains Mono',fontSize:'11px',color:'rgba(200,216,232,.22)'}}>© {new Date().getFullYear()} ALEKSEI VASILEV — ALL GRADIENTS RESERVED</span>
+        <div style={{display:'flex',gap:'22px'}}>
+          {['[github]','[research]','[system_status]'].map(lk=>(
+            <a key={lk} href="#" style={{fontFamily:'JetBrains Mono',fontSize:'11px',color:'rgba(200,216,232,.22)',textDecoration:'none',transition:'color .2s'}}
+              onMouseEnter={e=>e.currentTarget.style.color='#00ffcc'} onMouseLeave={e=>e.currentTarget.style.color='rgba(200,216,232,.22)'}>{lk}</a>
+          ))}
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+const root=ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App/>);
+</script>
+</body>
+</html>
